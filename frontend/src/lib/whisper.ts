@@ -54,37 +54,37 @@ export interface TranscribeAudioRequest {
 export const MODEL_CONFIGS: Record<string, Partial<ModelInfo>> = {
   // Standard f16 models (full precision)
   'large-v3': {
-    description: 'Highest accuracy, best for important meetings. Slower processing.',
+    description: 'Précision maximale, idéal pour les réunions importantes. Traitement plus lent.',
     size_mb: 2951,
     accuracy: 'High',
     speed: 'Slow'
   },
   'large-v3-turbo': {
-    description: 'Best accuracy with improved speed.',
+    description: 'Excellente précision avec une vitesse améliorée.',
     size_mb: 1549,
     accuracy: 'High',
     speed: 'Medium'
   },
   'medium': {
-    description: 'Balanced accuracy and speed. Good for most use cases.',
+    description: 'Bon équilibre entre précision et vitesse. Convient à la plupart des usages.',
     size_mb: 1463,
     accuracy: 'High',
     speed: 'Slow'
   },
   'small': {
-    description: 'Fast processing with good quality. Great for quick transcription.',
+    description: 'Traitement rapide et de bonne qualité. Idéal pour des transcriptions rapides.',
     size_mb: 466,
     accuracy: 'Good',
     speed: 'Medium'
   },
   'base': {
-    description: 'Good balance of speed and accuracy.',
+    description: 'Bon équilibre entre vitesse et précision.',
     size_mb: 142,
     accuracy: 'Good',
     speed: 'Fast'
   },
   'tiny': {
-    description: 'Fastest processing, good for real-time use.',
+    description: 'Traitement le plus rapide, adapté au temps réel.',
     size_mb: 39,
     accuracy: 'Decent',
     speed: 'Very Fast'
@@ -92,19 +92,19 @@ export const MODEL_CONFIGS: Record<string, Partial<ModelInfo>> = {
 
   // Q5_1 quantized models (balanced speed/accuracy, slightly better quality than Q5_0)
   'tiny-q5_1': {
-    description: 'Quantized tiny model, ~50% faster processing.',
+    description: 'Modèle tiny quantifié, traitement ~50 % plus rapide.',
     size_mb: 31,
     accuracy: 'Decent',
     speed: 'Very Fast'
   },
   'base-q5_1': {
-    description: 'Quantized base model, good speed/accuracy balance.',
+    description: 'Modèle base quantifié, bon équilibre vitesse/précision.',
     size_mb: 57,
     accuracy: 'Good',
     speed: 'Fast'
   },
   'small-q5_1': {
-    description: 'Quantized small model, faster than f16 version.',
+    description: 'Modèle small quantifié, plus rapide que la version f16.',
     size_mb: 181,
     accuracy: 'Good',
     speed: 'Fast'
@@ -112,19 +112,19 @@ export const MODEL_CONFIGS: Record<string, Partial<ModelInfo>> = {
 
   // Q5_0 quantized models (balanced speed/accuracy)
   'medium-q5_0': {
-    description: 'Quantized medium model, professional quality with better speed.',
+    description: 'Modèle medium quantifié, qualité professionnelle et vitesse accrue.',
     size_mb: 514,
     accuracy: 'High',
     speed: 'Medium'
   },
   'large-v3-turbo-q5_0': {
-    description: 'Quantized large turbo model, best balance.',
+    description: 'Modèle large turbo quantifié, meilleur équilibre.',
     size_mb: 547,
     accuracy: 'High',
     speed: 'Medium'
   },
   'large-v3-q5_0': {
-    description: 'Quantized large model, best balance of speed and accuracy.',
+    description: 'Modèle large quantifié, meilleur équilibre entre vitesse et précision.',
     size_mb: 1031,
     accuracy: 'High',
     speed: 'Slow'
@@ -151,9 +151,9 @@ export function getStatusColor(status: ModelStatus): string {
 
 export function formatFileSize(sizeMb: number): string {
   if (sizeMb >= 1000) {
-    return `${(sizeMb / 1000).toFixed(1)}GB`;
+    return `${(sizeMb / 1000).toFixed(1)} Go`;
   }
-  return `${sizeMb}MB`;
+  return `${sizeMb} Mo`;
 }
 
 // Helper function to get model type (f16, q5_1, q5_0, q4_0)
@@ -179,13 +179,13 @@ export function getModelPerformanceBadge(modelName: string): { label: string; co
   const type = getModelType(modelName);
   switch (type) {
     case 'f16':
-      return { label: 'Full Precision', color: 'blue' };
+      return { label: 'Pleine précision', color: 'blue' };
     case 'q5_1':
-      return { label: 'Balanced+', color: 'green' };
+      return { label: 'Équilibré+', color: 'green' };
     case 'q5_0':
-      return { label: 'Balanced', color: 'green' };
+      return { label: 'Équilibré', color: 'green' };
     case 'q4_0':
-      return { label: 'Fast', color: 'orange' };
+      return { label: 'Rapide', color: 'orange' };
     default:
       return { label: 'Standard', color: 'gray' };
   }
@@ -200,42 +200,42 @@ export function getModelTagline(modelName: string, speed: ProcessingSpeed, accur
   let speedText = '';
   switch (speed) {
     case 'Very Fast':
-      speedText = 'Real time';
+      speedText = 'Temps réel';
       break;
     case 'Fast':
-      speedText = 'Fast processing';
+      speedText = 'Traitement rapide';
       break;
     case 'Medium':
-      speedText = 'Moderate speed';
+      speedText = 'Vitesse modérée';
       break;
     case 'Slow':
-      speedText = 'Slower processing';
+      speedText = 'Traitement plus lent';
       break;
   }
 
   // Key feature based on model and accuracy
   let featureText = '';
   if (baseName === 'large-v3') {
-    featureText = 'Most accurate';
+    featureText = 'Le plus précis';
   } else if (baseName === 'large-v3-turbo') {
-    featureText = 'Best accuracy with speed';
+    featureText = 'Précision optimale et rapidité';
   } else if (baseName === 'medium') {
-    featureText = accuracy === 'High' ? 'Professional quality' : 'Balanced quality';
+    featureText = accuracy === 'High' ? 'Qualité professionnelle' : 'Qualité équilibrée';
   } else if (baseName === 'small') {
-    featureText = 'Good accuracy';
+    featureText = 'Bonne précision';
   } else if (baseName === 'base') {
-    featureText = 'Balanced quality';
+    featureText = 'Qualité équilibrée';
   } else if (baseName === 'tiny') {
-    featureText = 'Fastest option';
+    featureText = 'Option la plus rapide';
   }
 
   // Add quantization note if applicable
   if (isQuantized) {
     const quantType = getModelType(modelName);
     if (quantType === 'q5_0') {
-      featureText += ', optimized';
+      featureText += ', optimisé';
     } else if (quantType === 'q4_0') {
-      featureText += ', ultra fast';
+      featureText += ', ultra-rapide';
     }
   }
 

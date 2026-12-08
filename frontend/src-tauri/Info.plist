@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>This application needs access to your microphone to record meeting audio.</string>
+    <string>Cette application a besoin d’accéder à votre microphone pour enregistrer l’audio des réunions.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>This application needs screen recording permission to capture system audio during meetings.</string>
+    <string>Cette application a besoin de l’autorisation d’enregistrement de l’écran pour capturer l’audio système pendant les réunions.</string>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>This application needs permission to capture system audio output for meeting transcription and recording.</string>
+    <string>Cette application a besoin de l’autorisation de capturer la sortie audio système pour transcrire et enregistrer les réunions.</string>
     <key>com.apple.security.device.audio-input</key>
     <true/>
 </dict>

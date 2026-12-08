@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { ArrowLeft, Settings2, Mic, Database as DatabaseIcon, SparkleIcon, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Settings2, Mic, Database as DatabaseIcon, SparkleIcon, FlaskConical, LayoutTemplate, Cloud } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { invoke } from '@tauri-apps/api/core';
 import { motion } from 'framer-motion';
@@ -10,16 +10,20 @@ import { RecordingSettings } from '@/components/RecordingSettings';
 import { PreferenceSettings } from '@/components/PreferenceSettings';
 import { SummaryModelSettings } from '@/components/SummaryModelSettings';
 import { BetaSettings } from '@/components/BetaSettings';
+import { TemplateSettings } from '@/components/TemplateSettings';
+import { GoogleDriveSettings } from '@/components/GoogleDriveSettings';
 import { useConfig } from '@/contexts/ConfigContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 // Tabs configuration (constant)
 const TABS = [
-  { value: 'general', label: 'General', icon: Settings2 },
-  { value: 'recording', label: 'Recordings', icon: Mic },
+  { value: 'general', label: 'Général', icon: Settings2 },
+  { value: 'recording', label: 'Enregistrements', icon: Mic },
   { value: 'Transcriptionmodels', label: 'Transcription', icon: DatabaseIcon },
-  { value: 'summaryModels', label: 'Summary', icon: SparkleIcon },
-  { value: 'beta', label: 'Beta', icon: FlaskConical }
+  { value: 'summaryModels', label: 'Résumé', icon: SparkleIcon },
+  { value: 'templates', label: 'Modèles de résumé', icon: LayoutTemplate },
+  { value: 'integrations', label: 'Intégrations', icon: Cloud },
+  { value: 'beta', label: 'Bêta', icon: FlaskConical }
 ] as const;
 
 export default function SettingsPage() {
@@ -30,6 +34,14 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0 });
+
+  // Open the tab requested via ?tab= (e.g. from the Google Docs export prompt)
+  useEffect(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab && TABS.some(tab => tab.value === requestedTab)) {
+      setActiveTab(requestedTab);
+    }
+  }, []);
 
   // Load saved transcript configuration on mount
   useEffect(() => {
@@ -73,9 +85,9 @@ export default function SettingsPage() {
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
-              <span>Back</span>
+              <span>Retour</span>
             </button>
-            <h1 className="text-3xl font-bold">Settings</h1>
+            <h1 className="text-3xl font-bold">Paramètres</h1>
           </div>
         </div>
       </div>
@@ -123,6 +135,12 @@ export default function SettingsPage() {
             </TabsContent>
             <TabsContent value="summaryModels">
               <SummaryModelSettings />
+            </TabsContent>
+            <TabsContent value="templates">
+              <TemplateSettings />
+            </TabsContent>
+            <TabsContent value="integrations" className="mt-6">
+              <GoogleDriveSettings />
             </TabsContent>
             <TabsContent value="beta" className="mt-6">
               <BetaSettings />

@@ -157,7 +157,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           console.log('[RecordingStateContext] Recording starting event');
           setState(prev => prev.status === RecordingStatus.RECORDING
             ? prev
-            : { ...prev, status: RecordingStatus.STARTING, statusMessage: 'Starting recording...' });
+            : { ...prev, status: RecordingStatus.STARTING, statusMessage: 'Démarrage de l’enregistrement...' });
         });
         unsubscribers.push(unlistenStarting);
 
@@ -178,7 +178,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
             return {
               ...prev,
               status: newStatus,
-              statusMessage: newStatus === RecordingStatus.STOPPING ? 'Stopping recording...' : prev.statusMessage,
+              statusMessage: newStatus === RecordingStatus.STOPPING ? 'Arrêt de l’enregistrement...' : prev.statusMessage,
               isRecording: false,
               isPaused: false,
               isActive: false,
@@ -265,7 +265,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           // selected mic that wasn't available at start (backend fell back to
           // the default). Copy is worded to be accurate for both.
           toast.info(
-            `Microphone switched to ${device_name} for this meeting.`,
+            `Microphone remplacé par ${device_name} pour cette réunion.`,
             { duration: 6000 }
           );
         });
@@ -279,7 +279,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           // available" — expected, not an error worth a toast.
           if (isRecordingRef.current) {
             toast.error(
-              `Microphone fallback failed for ${device_name}: ${error}`,
+              `Échec du basculement du microphone pour ${device_name} : ${error}`,
               { duration: 8000 }
             );
           }
@@ -292,7 +292,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           // Fires at recording start, before isRecording flips true, so this
           // is intentionally NOT gated by isRecordingRef.
           toast.error(
-            'No microphone available — recording system audio only.',
+            'Aucun microphone disponible — enregistrement de l’audio système uniquement.',
             { duration: 8000 }
           );
         });
@@ -305,7 +305,7 @@ export function RecordingStateProvider({ children }: { children: React.ReactNode
           // mic-swap-failed so a stale event after Stop doesn't alarm the user.
           if (isRecordingRef.current) {
             toast.error(
-              `Microphone '${device_name}' could not be recovered — recording continues without a microphone. Stop and restart to fix.`,
+              `Le microphone « ${device_name} » n’a pas pu être rétabli — l’enregistrement continue sans microphone. Arrêtez puis relancez l’enregistrement pour corriger le problème.`,
               { duration: 10000 }
             );
           }

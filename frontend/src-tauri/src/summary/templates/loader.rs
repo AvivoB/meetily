@@ -1,5 +1,5 @@
 use super::defaults;
-use super::types::Template;
+use super::types::{Template, TemplateSource};
 use std::path::PathBuf;
 use tracing::{debug, info, warn};
 use once_cell::sync::Lazy;
@@ -217,9 +217,189 @@ pub fn list_templates() -> Vec<(String, String, String)> {
     templates
 }
 
+/// Maximum length of a template identifier (used as a file name)
+const MAX_TEMPLATE_ID_LEN: usize = 64;
+
+/// Validate a template identifier before using it as a file name
+///
+/// Only ASCII letters, digits, `_` and `-` are allowed, which rules out
+/// path separators and `..` sequences.
+pub fn validate_template_id(template_id: &str) -> Result<(), String> {
+    if template_id.is_empty() || template_id.len() > MAX_TEMPLATE_ID_LEN {
+        return Err(format!(
+            "Template id must be between 1 and {} characters",
+            MAX_TEMPLATE_ID_LEN
+        ));
+    }
+
+    if !template_id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        return Err(format!(
+            "Template id '{}' may only contain letters, digits, '_' and '-'",
+            template_id
+        ));
+    }
+
+    Ok(())
+}
+
+/// Path of a template file in the user's custom templates directory
+fn custom_template_path(template_id: &str) -> Option<PathBuf> {
+    Some(get_custom_templates_dir()?.join(format!("{}.json", template_id)))
+}
+
+/// Whether a template ships with the app (embedded or bundled resources)
+fn is_shipped_template(template_id: &str) -> bool {
+    if defaults::get_builtin_template(template_id).is_some() {
+        return true;
+    }
+
+    BUNDLED_TEMPLATES_DIR
+        .read()
+        .ok()
+        .and_then(|dir| dir.clone())
+        .map(|dir| dir.join(format!("{}.json", template_id)).exists())
+        .unwrap_or(false)
+}
+
+/// Determine where the active definition of a template comes from
+pub fn get_template_source(template_id: &str) -> TemplateSource {
+    let has_custom_file = custom_template_path(template_id)
+        .map(|path| path.exists())
+        .unwrap_or(false);
+
+    match (has_custom_file, is_shipped_template(template_id)) {
+        (true, true) => TemplateSource::Modified,
+        (true, false) => TemplateSource::Custom,
+        (false, _) => TemplateSource::Builtin,
+    }
+}
+
+/// Turn a template display name into an identifier candidate
+///
+/// "Weekly Sync (Team)" -> "weekly_sync_team"
+fn slugify_template_name(name: &str) -> String {
+    let mut slug = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() {
+            slug.push(c.to_ascii_lowercase());
+        } else if !slug.is_empty() && !slug.ends_with('_') {
+            slug.push('_');
+        }
+    }
+
+    // Leave room for a "_N" suffix when deduplicating
+    slug.truncate(MAX_TEMPLATE_ID_LEN - 8);
+    let slug = slug.trim_matches('_');
+
+    if slug.is_empty() {
+        "custom_template".to_string()
+    } else {
+        slug.to_string()
+    }
+}
+
+/// Pick an identifier that does not collide with any existing template
+fn unique_template_id(base: &str, existing_ids: &[String]) -> String {
+    if !existing_ids.iter().any(|id| id == base) {
+        return base.to_string();
+    }
+
+    (2..)
+        .map(|n| format!("{}_{}", base, n))
+        .find(|candidate| !existing_ids.iter().any(|id| id == candidate))
+        .expect("an unused template id always exists")
+}
+
+/// Generate a new, unused template identifier from a display name
+pub fn generate_template_id(name: &str) -> String {
+    unique_template_id(&slugify_template_name(name), &list_template_ids())
+}
+
+/// Validate a template and write it to the user's custom templates directory
+///
+/// Saving under the id of a shipped template overrides it without touching
+/// the original, which can be restored with `delete_custom_template`.
+pub fn save_custom_template(template_id: &str, template: &Template) -> Result<(), String> {
+    validate_template_id(template_id)?;
+    template.validate()?;
+
+    let custom_dir = get_custom_templates_dir()
+        .ok_or_else(|| "Could not resolve the custom templates directory".to_string())?;
+    std::fs::create_dir_all(&custom_dir)
+        .map_err(|e| format!("Failed to create templates directory {:?}: {}", custom_dir, e))?;
+
+    let json = serde_json::to_string_pretty(template)
+        .map_err(|e| format!("Failed to serialize template: {}", e))?;
+
+    let template_path = custom_dir.join(format!("{}.json", template_id));
+    std::fs::write(&template_path, json)
+        .map_err(|e| format!("Failed to write template {:?}: {}", template_path, e))?;
+
+    info!("Saved custom template '{}' to {:?}", template_id, template_path);
+    Ok(())
+}
+
+/// Remove a template from the user's custom templates directory
+///
+/// For a user-created template this deletes it. For a modified shipped
+/// template this restores the original version.
+pub fn delete_custom_template(template_id: &str) -> Result<(), String> {
+    validate_template_id(template_id)?;
+
+    let template_path = custom_template_path(template_id)
+        .ok_or_else(|| "Could not resolve the custom templates directory".to_string())?;
+
+    if !template_path.exists() {
+        return Err(if is_shipped_template(template_id) {
+            format!("Template '{}' is built-in and cannot be deleted", template_id)
+        } else {
+            format!("Template '{}' not found", template_id)
+        });
+    }
+
+    std::fs::remove_file(&template_path)
+        .map_err(|e| format!("Failed to delete template {:?}: {}", template_path, e))?;
+
+    info!("Deleted custom template '{}' at {:?}", template_id, template_path);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_validate_template_id() {
+        assert!(validate_template_id("standard_meeting").is_ok());
+        assert!(validate_template_id("team-sync_2").is_ok());
+        assert!(validate_template_id("").is_err());
+        assert!(validate_template_id("../secrets").is_err());
+        assert!(validate_template_id("a/b").is_err());
+        assert!(validate_template_id("a\\b").is_err());
+        assert!(validate_template_id("réunion").is_err());
+        assert!(validate_template_id(&"a".repeat(MAX_TEMPLATE_ID_LEN + 1)).is_err());
+    }
+
+    #[test]
+    fn test_slugify_template_name() {
+        assert_eq!(slugify_template_name("Weekly Sync (Team)"), "weekly_sync_team");
+        assert_eq!(slugify_template_name("  1:1 Meeting  "), "1_1_meeting");
+        assert_eq!(slugify_template_name("Réunion d'équipe"), "r_union_d_quipe");
+        assert_eq!(slugify_template_name("!!!"), "custom_template");
+
+        let long_slug = slugify_template_name(&"x".repeat(200));
+        assert!(validate_template_id(&long_slug).is_ok());
+    }
+
+    #[test]
+    fn test_unique_template_id() {
+        let existing = vec!["notes".to_string(), "notes_2".to_string()];
+        assert_eq!(unique_template_id("standup", &existing), "standup");
+        assert_eq!(unique_template_id("notes", &existing), "notes_3");
+    }
 
     #[test]
     fn test_get_builtin_template() {

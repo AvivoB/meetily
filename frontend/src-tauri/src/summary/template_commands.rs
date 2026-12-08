@@ -1,4 +1,4 @@
-use crate::summary::templates;
+use crate::summary::templates::{self, Template, TemplateSource};
 use serde::{Deserialize, Serialize};
 use tauri::Runtime;
 use tracing::{info, warn};
@@ -14,6 +14,23 @@ pub struct TemplateInfo {
 
     /// Brief description of the template's purpose
     pub description: String,
+
+    /// Whether the template is built-in, a modified built-in, or user-created
+    pub source: TemplateSource,
+}
+
+/// Full template definition for the template editor
+#[derive(Debug, Serialize)]
+pub struct TemplateDefinition {
+    /// Template identifier
+    pub id: String,
+
+    /// Whether the template is built-in, a modified built-in, or user-created
+    pub source: TemplateSource,
+
+    /// Name, description and sections with their instructions
+    #[serde(flatten)]
+    pub template: Template,
 }
 
 /// Detailed template structure for preview/debugging
@@ -50,6 +67,7 @@ pub async fn api_list_templates<R: Runtime>(
     let template_infos: Vec<TemplateInfo> = templates
         .into_iter()
         .map(|(id, name, description)| TemplateInfo {
+            source: templates::get_template_source(&id),
             id,
             name,
             description,
@@ -121,6 +139,90 @@ pub async fn api_validate_template<R: Runtime>(
             Err(e)
         }
     }
+}
+
+/// Gets the full definition of a template for editing
+///
+/// # Arguments
+/// * `template_id` - Template identifier (e.g., "daily_standup")
+///
+/// # Returns
+/// TemplateDefinition with all sections, instructions and the template source
+#[tauri::command]
+pub async fn api_get_template<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    template_id: String,
+) -> Result<TemplateDefinition, String> {
+    info!("api_get_template called for template_id: {}", template_id);
+
+    templates::validate_template_id(&template_id)?;
+    let template = templates::get_template(&template_id)?;
+
+    Ok(TemplateDefinition {
+        source: templates::get_template_source(&template_id),
+        id: template_id,
+        template,
+    })
+}
+
+/// Creates a new custom template
+///
+/// The identifier is derived from the template name and made unique.
+///
+/// # Arguments
+/// * `template` - Template definition to save
+///
+/// # Returns
+/// The identifier of the created template
+#[tauri::command]
+pub async fn api_create_template<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    template: Template,
+) -> Result<String, String> {
+    info!("api_create_template called for '{}'", template.name);
+
+    let template_id = templates::generate_template_id(&template.name);
+    templates::save_custom_template(&template_id, &template)?;
+
+    Ok(template_id)
+}
+
+/// Updates an existing template
+///
+/// Updating a built-in template saves a modified copy in the user's templates
+/// directory; the original can be restored with `api_delete_template`.
+///
+/// # Arguments
+/// * `template_id` - Identifier of the template to update
+/// * `template` - New template definition
+#[tauri::command]
+pub async fn api_update_template<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    template_id: String,
+    template: Template,
+) -> Result<(), String> {
+    info!("api_update_template called for template_id: {}", template_id);
+
+    templates::validate_template_id(&template_id)?;
+    if !templates::list_template_ids().contains(&template_id) {
+        return Err(format!("Template '{}' not found", template_id));
+    }
+
+    templates::save_custom_template(&template_id, &template)
+}
+
+/// Deletes a custom template, or restores the original of a modified built-in template
+///
+/// # Arguments
+/// * `template_id` - Identifier of the template to delete or restore
+#[tauri::command]
+pub async fn api_delete_template<R: Runtime>(
+    _app: tauri::AppHandle<R>,
+    template_id: String,
+) -> Result<(), String> {
+    info!("api_delete_template called for template_id: {}", template_id);
+
+    templates::delete_custom_template(&template_id)
 }
 
 #[cfg(test)]

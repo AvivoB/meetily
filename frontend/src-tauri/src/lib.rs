@@ -41,6 +41,7 @@ pub mod audio;
 pub mod config;
 pub mod console_utils;
 pub mod database;
+pub mod google_drive;
 pub mod notifications;
 pub mod ollama;
 pub mod onboarding;
@@ -753,6 +754,10 @@ pub fn run() {
             summary::template_commands::api_list_templates,
             summary::template_commands::api_get_template_details,
             summary::template_commands::api_validate_template,
+            summary::template_commands::api_get_template,
+            summary::template_commands::api_create_template,
+            summary::template_commands::api_update_template,
+            summary::template_commands::api_delete_template,
             // Built-in AI commands
             summary::summary_engine::commands::builtin_ai_list_models,
             summary::summary_engine::commands::builtin_ai_get_model_info,
@@ -830,6 +835,13 @@ pub fn run() {
             audio::import::start_import_audio_command,
             audio::import::cancel_import_command,
             audio::import::is_import_in_progress_command,
+            // Google Drive export commands
+            google_drive::commands::google_drive_get_status,
+            google_drive::commands::google_drive_save_client_config,
+            google_drive::commands::google_drive_connect,
+            google_drive::commands::google_drive_cancel_connect,
+            google_drive::commands::google_drive_disconnect,
+            google_drive::commands::google_drive_export_google_doc,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

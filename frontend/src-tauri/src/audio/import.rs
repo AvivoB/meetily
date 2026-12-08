@@ -927,7 +927,7 @@ pub async fn select_and_validate_audio_command<R: Runtime>(
         app_clone
             .dialog()
             .file()
-            .add_filter("Audio Files", &AUDIO_EXTENSIONS.iter().map(|s| *s).collect::<Vec<_>>())
+            .add_filter("Fichiers audio", &AUDIO_EXTENSIONS.iter().map(|s| *s).collect::<Vec<_>>())
             .blocking_pick_file()
     })
     .await

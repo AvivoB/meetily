@@ -30,7 +30,7 @@ pub async fn select_legacy_database_path(app: AppHandle) -> Result<Option<String
     let file_path = app
         .dialog()
         .file()
-        .add_filter("Database Files", &["db"])
+        .add_filter("Fichiers de base de données", &["db"])
         .blocking_pick_file();
 
     if let Some(path) = file_path {

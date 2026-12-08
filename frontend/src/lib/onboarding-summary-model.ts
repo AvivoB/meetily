@@ -43,10 +43,10 @@ export function formatSummaryModelSizeLabelFromMb(sizeMb: number): string {
   }
 
   if (sizeMb >= 1024) {
-    return `~${(sizeMb / 1024).toFixed(1)} GiB`;
+    return `~${(sizeMb / 1024).toFixed(1)} Gio`;
   }
 
-  return `~${sizeMb} MiB`;
+  return `~${sizeMb} Mio`;
 }
 
 export function getSummaryModelSizeLabel(model: string): string {

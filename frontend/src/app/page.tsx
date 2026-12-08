@@ -123,12 +123,12 @@ export default function Home() {
       const result = await recoverMeeting(meetingId);
 
       if (result.success) {
-        toast.success('Meeting recovered successfully!', {
+        toast.success('Réunion récupérée avec succès !', {
           description: result.audioRecoveryStatus?.status === 'success'
-            ? 'Transcripts and audio recovered'
-            : 'Transcripts recovered (no audio available)',
+            ? 'Transcription et audio récupérés'
+            : 'Transcription récupérée (aucun audio disponible)',
           action: result.meetingId ? {
-            label: 'View Meeting',
+            label: 'Voir la réunion',
             onClick: () => {
               router.push(`/meeting-details?id=${result.meetingId}`);
             }
@@ -152,8 +152,8 @@ export default function Home() {
         }
       }
     } catch (error) {
-      toast.error('Failed to recover meeting', {
-        description: error instanceof Error ? error.message : 'Unknown error occurred',
+      toast.error('Impossible de récupérer la réunion', {
+        description: error instanceof Error ? error.message : 'Une erreur inconnue s’est produite',
       });
       throw error;
     }

@@ -28,8 +28,8 @@ async function resolveSummaryLanguage(
     if (perMeeting.language) return perMeeting.language;
   } catch (err) {
     console.warn('Failed to load meeting summary language:', err);
-    toast.warning('Could not load saved summary language', {
-      description: 'Using Auto for this generation.',
+    toast.warning('Impossible de charger la langue de résumé enregistrée', {
+      description: 'Le mode Auto sera utilisé pour cette génération.',
     });
   }
 
@@ -43,8 +43,8 @@ async function resolveSummaryLanguage(
   try {
     const detection = await detectAndCacheSummaryLanguage(meetingId, transcriptTexts);
     if (detection.reason === 'tie') {
-      toast.warning('Bilingual transcript detected', {
-        description: 'Pick a summary language manually if Auto chooses the wrong fallback.',
+      toast.warning('Transcription bilingue détectée', {
+        description: 'Choisissez manuellement la langue du résumé si le mode Auto se trompe.',
       });
     }
     return detection.language;
@@ -97,7 +97,7 @@ export function useSummaryGeneration({
   const [summaryStatus, setSummaryStatus] = useState<SummaryStatus>(() => restoredSummaryStatus(restored));
   const [summaryError, setSummaryError] = useState<string | null>(() =>
     restoredSummaryStatus(restored) === 'error'
-      ? restored?.error || 'Summary generation failed. Please retry.'
+      ? restored?.error || 'La génération du résumé a échoué. Veuillez réessayer.'
       : null,
   );
   const mountedRef = useRef(true);
@@ -117,15 +117,15 @@ export function useSummaryGeneration({
   const getSummaryStatusMessage = useCallback((status: SummaryStatus) => {
     switch (status) {
       case 'processing':
-        return 'Processing transcript...';
+        return 'Traitement de la transcription...';
       case 'summarizing':
-        return 'Generating summary...';
+        return 'Génération du résumé...';
       case 'regenerating':
-        return 'Regenerating summary...';
+        return 'Régénération du résumé...';
       case 'completed':
-        return 'Summary completed';
+        return 'Résumé terminé';
       case 'error':
-        return 'Error generating summary';
+        return 'Erreur lors de la génération du résumé';
       default:
         return '';
     }
@@ -161,7 +161,7 @@ export function useSummaryGeneration({
     activeProcessIdRef.current = null;
     setSummaryError(message);
     setSummaryStatus('error');
-    toast.error(`Failed to ${isRegeneration ? 'regenerate' : 'generate'} summary`, {
+    toast.error(`Échec de la ${isRegeneration ? 'régénération' : 'génération'} du résumé`, {
       description: message,
     });
     await finishGeneration(generationId, outcome);
@@ -184,7 +184,7 @@ export function useSummaryGeneration({
       } catch (error) {
         console.error('Failed to reload summary after cancellation:', error);
         await failGeneration(generationId, isRegeneration,
-          'Summary generation was cancelled, but the saved summary could not be reloaded. Please reopen this meeting.');
+          'La génération du résumé a été annulée, mais le résumé enregistré n’a pas pu être rechargé. Veuillez rouvrir cette réunion.');
         return;
       }
       if (!mountedRef.current || visibleMeetingIdRef.current !== meeting.id || generationId !== generationIdRef.current) {
@@ -201,7 +201,7 @@ export function useSummaryGeneration({
 
     if (pollingResult.status === 'error' || pollingResult.status === 'failed') {
       const errorMessage = pollingResult.error
-        || `Summary ${isRegeneration ? 'regeneration' : 'generation'} failed`;
+        || `La ${isRegeneration ? 'régénération' : 'génération'} du résumé a échoué`;
       if (isRegeneration) {
         let existing: SummaryProcessResponse;
         try {
@@ -211,7 +211,7 @@ export function useSummaryGeneration({
         } catch (error) {
           console.error('Failed to reload previous summary after generation failure:', error);
           await failGeneration(generationId, isRegeneration,
-            `${errorMessage}. The saved summary could not be reloaded. Please reopen this meeting.`);
+            `${errorMessage}. Le résumé enregistré n’a pas pu être rechargé. Veuillez rouvrir cette réunion.`);
           return;
         }
         if (!mountedRef.current || visibleMeetingIdRef.current !== meeting.id || generationId !== generationIdRef.current) {
@@ -222,8 +222,8 @@ export function useSummaryGeneration({
           setAiSummary(restoredSummary);
           setSummaryStatus('completed');
           setSummaryError(null);
-          toast.error('Failed to regenerate summary', {
-            description: `${errorMessage}. Your previous summary has been restored.`,
+          toast.error('Échec de la régénération du résumé', {
+            description: `${errorMessage}. Votre résumé précédent a été restauré.`,
           });
           activeProcessIdRef.current = null;
           await finishGeneration(generationId, 'generation_error');
@@ -238,7 +238,7 @@ export function useSummaryGeneration({
       const summary = parseSummaryContent(pollingResult.data);
       if (!summary) {
         await failGeneration(generationId, isRegeneration,
-          'Summary generation completed without visible content. Please retry.',
+          'La génération du résumé s’est terminée sans contenu visible. Veuillez réessayer.',
           'empty_result',
         );
         return;
@@ -253,14 +253,14 @@ export function useSummaryGeneration({
       activeProcessIdRef.current = null;
       setSummaryError(null);
       if (metadata.normalizationFallback) {
-        toast.warning('Summary generated with fallback', {
-          description: 'English normalization failed, so the original sanitized summary was kept.',
+        toast.warning('Résumé généré avec une solution de repli', {
+          description: 'La normalisation en anglais a échoué : le résumé nettoyé d’origine a été conservé.',
         });
       } else {
-        toast.success('Summary generated successfully!', {
+        toast.success('Résumé généré !', {
           description: metadata.reasoningStripped
-            ? 'Your meeting summary is ready. Model reasoning was filtered out of the notes.'
-            : 'Your meeting summary is ready',
+            ? 'Le résumé de votre réunion est prêt. Le raisonnement du modèle a été retiré des notes.'
+            : 'Le résumé de votre réunion est prêt',
           duration: 4000,
         });
       }
@@ -293,7 +293,7 @@ export function useSummaryGeneration({
     const status = restoredSummaryStatus(initialSummary);
     setSummaryStatus(status);
     setSummaryError(status === 'error'
-      ? initialSummary.error || 'Summary generation failed. Please retry.'
+      ? initialSummary.error || 'La génération du résumé a échoué. Veuillez réessayer.'
       : null);
     if (status !== 'processing' || !initialSummary.start) return;
 
@@ -327,7 +327,7 @@ export function useSummaryGeneration({
 
     try {
       if (!transcriptText.trim()) {
-        await failGeneration(generationId, isRegeneration, 'No transcript text available. Please add some text first.', 'empty_result');
+        await failGeneration(generationId, isRegeneration, 'Aucun texte de transcription disponible. Ajoutez d’abord du texte.', 'empty_result');
         return;
       }
 
@@ -348,8 +348,8 @@ export function useSummaryGeneration({
       if (customPrompt.trim()) {
         await Analytics.trackCustomPromptUsed(customPrompt.trim().length);
       }
-      toast.info(`${isRegeneration ? 'Regenerating' : 'Generating'} summary...`, {
-        description: `Using ${modelConfig.provider}/${modelConfig.model}`,
+      toast.info(`${isRegeneration ? 'Régénération' : 'Génération'} du résumé...`, {
+        description: `Modèle utilisé : ${modelConfig.provider}/${modelConfig.model}`,
         duration: 3000,
       });
 
@@ -383,7 +383,7 @@ export function useSummaryGeneration({
       startSummaryPolling(meeting.id, processId, result =>
         pollingResultRef.current(result, generationId, isRegeneration));
     } catch (error) {
-      await failGeneration(generationId, isRegeneration, error instanceof Error ? error.message : 'Summary generation failed.');
+      await failGeneration(generationId, isRegeneration, error instanceof Error ? error.message : 'La génération du résumé a échoué.');
     }
   }, [
     failGeneration,
@@ -428,7 +428,7 @@ export function useSummaryGeneration({
       return allData.transcripts;
     } catch (error) {
       console.error('❌ Error fetching all transcripts:', error);
-      toast.error('Failed to fetch transcripts for summary generation');
+      toast.error('Impossible de récupérer les transcriptions pour générer le résumé');
       return [];
     }
   }, []);
@@ -458,12 +458,12 @@ export function useSummaryGeneration({
 
   const handleGenerateSummary = useCallback(async (customPrompt: string = '') => {
     if (isModelConfigLoading) {
-      toast.info('Loading model configuration, please wait...');
+      toast.info('Chargement de la configuration du modèle, veuillez patienter...');
       return;
     }
     const allTranscripts = await fetchAllTranscripts(meeting.id);
     if (!allTranscripts.length) {
-      showPreflightError('No transcripts available for summary');
+      showPreflightError('Aucune transcription disponible pour le résumé');
       return;
     }
 
@@ -473,13 +473,13 @@ export function useSummaryGeneration({
           endpoint: modelConfig.ollamaEndpoint || null,
         });
         if (models.length === 0) {
-          showPreflightError('No Ollama models found. Please download gemma3:1b from Model Settings.');
+          showPreflightError('Aucun modèle Ollama trouvé. Téléchargez gemma3:1b depuis les paramètres du modèle.');
           return;
         }
       }
       if (modelConfig.provider === 'builtin-ai') {
         if (!modelConfig.model) {
-          showPreflightError('No built-in AI model selected. Please select a model in settings.');
+          showPreflightError('Aucun modèle d’IA intégré sélectionné. Sélectionnez un modèle dans les paramètres.');
           onOpenModelSettings?.();
           return;
         }
@@ -488,14 +488,14 @@ export function useSummaryGeneration({
           refresh: true,
         });
         if (!isReady) {
-          showPreflightError('Built-in AI model is not ready. Please check model settings.');
+          showPreflightError('Le modèle d’IA intégré n’est pas prêt. Vérifiez les paramètres du modèle.');
           onOpenModelSettings?.();
           return;
         }
       }
     } catch (error) {
       console.error('Failed to validate summary model:', error);
-      showPreflightError('Failed to validate summary model. Please check model settings.');
+      showPreflightError('Impossible de valider le modèle de résumé. Vérifiez les paramètres du modèle.');
       return;
     }
 
@@ -520,7 +520,7 @@ export function useSummaryGeneration({
 
     if (!allTranscripts.length) {
       console.error('No transcripts available for regeneration');
-      toast.error('No transcripts available for summary regeneration');
+      toast.error('Aucune transcription disponible pour régénérer le résumé');
       return;
     }
 
@@ -540,8 +540,8 @@ export function useSummaryGeneration({
       setSummaryStatus('idle');
       setSummaryError(null);
       await finishGeneration(generationId, 'cancelled');
-      toast.info('Summary generation stopped', {
-        description: 'You can generate a new summary anytime',
+      toast.info('Génération du résumé arrêtée', {
+        description: 'Vous pouvez générer un nouveau résumé à tout moment',
         duration: 3000,
       });
       return;
@@ -562,13 +562,13 @@ export function useSummaryGeneration({
         setSummaryStatus('idle');
         setSummaryError(null);
         await finishGeneration(generationId, 'cancelled');
-        toast.info('Summary generation stopped', {
-          description: 'You can generate a new summary anytime',
+        toast.info('Génération du résumé arrêtée', {
+          description: 'Vous pouvez générer un nouveau résumé à tout moment',
           duration: 3000,
         });
       } else if (activeProcessIdRef.current === processId) {
-        toast.info('Summary is already finishing', {
-          description: 'Waiting for the latest result.',
+        toast.info('Le résumé est presque terminé', {
+          description: 'En attente du dernier résultat.',
         });
       }
     } catch (error) {
@@ -577,8 +577,8 @@ export function useSummaryGeneration({
         generationId === generationIdRef.current
         && activeProcessIdRef.current === processId
       ) {
-        toast.error('Failed to stop summary generation', {
-          description: 'Generation is still running; waiting for its latest status.',
+        toast.error('Impossible d’arrêter la génération du résumé', {
+          description: 'La génération est toujours en cours ; en attente de son dernier statut.',
         });
       }
     }

@@ -45,7 +45,7 @@ export function AudioBackendSelector({
         }
       } catch (err) {
         console.error('Failed to load audio backends:', err);
-        setError('Failed to load backend options');
+        setError('Impossible de charger les options de capture audio');
       } finally {
         setLoading(false);
       }
@@ -69,7 +69,7 @@ export function AudioBackendSelector({
       console.log(`Audio backend changed to: ${backendId}`);
     } catch (err) {
       console.error('Failed to set audio backend:', err);
-      setError('Failed to change backend. Please try again.');
+      setError('Impossible de changer la méthode de capture. Veuillez réessayer.');
     }
   };
 
@@ -92,7 +92,7 @@ export function AudioBackendSelector({
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <label className="text-sm font-medium text-gray-700">
-          System Audio Backend
+          Méthode de capture de l’audio système
         </label>
         <div className="relative">
           <button
@@ -105,16 +105,16 @@ export function AudioBackendSelector({
           </button>
           {showTooltip && (
             <div className="absolute z-10 left-6 top-0 w-64 p-3 text-xs bg-gray-900 text-white rounded-lg shadow-lg">
-              <p className="font-semibold mb-1">Audio Capture Methods:</p>
+              <p className="font-semibold mb-1">Méthodes de capture audio :</p>
               <ul className="space-y-1">
                 {backends.map((backend) => (
                   <li key={backend.id}>
-                    <span className="font-medium">{backend.name}:</span> {backend.description}
+                    <span className="font-medium">{backend.name} :</span> {backend.description}
                   </li>
                 ))}
               </ul>
               <p className="mt-2 text-gray-300">
-                Try different backends to find which works best for your system.
+                Essayez différentes méthodes pour trouver celle qui fonctionne le mieux sur votre système.
               </p>
             </div>
           )}
@@ -163,7 +163,7 @@ export function AudioBackendSelector({
                   )}
                   {isCoreAudio && (
                     <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-                      Disabled
+                      Désactivée
                     </span>
                   )}
                 </div>
@@ -175,9 +175,9 @@ export function AudioBackendSelector({
       </div>
 
       <div className="text-xs text-gray-500 space-y-1">
-        <p>• Backend selection only affects system audio capture</p>
-        <p>• Microphone always uses the default method</p>
-        <p>• Changes apply to new recording sessions</p>
+        <p>• Ce choix ne concerne que la capture de l’audio système</p>
+        <p>• Le microphone utilise toujours la méthode par défaut</p>
+        <p>• Les modifications s’appliquent aux nouveaux enregistrements</p>
       </div>
     </div>
   );

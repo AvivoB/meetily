@@ -53,6 +53,11 @@ Users can add custom templates to the application data directory:
 
 Custom templates override built-in templates with the same filename.
 
+Templates can also be managed from the app in **Settings > Templates**:
+- Create, duplicate, edit and delete custom templates
+- Edit a built-in template: the change is saved as a custom template with the same ID,
+  and **Restore original** deletes that copy to bring back the built-in version
+
 ## Template Fields
 
 ### Root Level

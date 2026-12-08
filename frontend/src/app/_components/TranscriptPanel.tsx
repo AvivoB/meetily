@@ -62,11 +62,11 @@ export function TranscriptPanel({
                     variant="outline"
                     size="sm"
                     onClick={copyTranscript}
-                    title="Copy Transcript"
+                    title="Copier la transcription"
                   >
                     <Copy />
                     <span className='hidden md:inline'>
-                      Copy
+                      Copier
                     </span>
                   </Button>
                 )}
@@ -75,11 +75,11 @@ export function TranscriptPanel({
                     variant="outline"
                     size="sm"
                     onClick={() => showModal('languageSettings')}
-                    title="Language"
+                    title="Langue"
                   >
                     <GlobeIcon />
                     <span className='hidden md:inline'>
-                      Language
+                      Langue
                     </span>
                   </Button>
                 }

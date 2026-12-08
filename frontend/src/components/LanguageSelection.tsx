@@ -11,107 +11,107 @@ export interface Language {
 
 // ISO 639-1 language codes supported by Whisper
 const LANGUAGES: Language[] = [
-  { code: 'auto', name: 'Auto Detect (Original Language)' },
-  { code: 'auto-translate', name: 'Auto Detect (Translate to English)' },
-  { code: 'en', name: 'English' },
-  { code: 'zh', name: 'Chinese' },
-  { code: 'de', name: 'German' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'ru', name: 'Russian' },
-  { code: 'ko', name: 'Korean' },
-  { code: 'fr', name: 'French' },
-  { code: 'ja', name: 'Japanese' },
-  { code: 'pt', name: 'Portuguese' },
-  { code: 'tr', name: 'Turkish' },
-  { code: 'pl', name: 'Polish' },
+  { code: 'auto', name: 'Détection automatique (langue d’origine)' },
+  { code: 'auto-translate', name: 'Détection automatique (traduire en anglais)' },
+  { code: 'en', name: 'Anglais' },
+  { code: 'zh', name: 'Chinois' },
+  { code: 'de', name: 'Allemand' },
+  { code: 'es', name: 'Espagnol' },
+  { code: 'ru', name: 'Russe' },
+  { code: 'ko', name: 'Coréen' },
+  { code: 'fr', name: 'Français' },
+  { code: 'ja', name: 'Japonais' },
+  { code: 'pt', name: 'Portugais' },
+  { code: 'tr', name: 'Turc' },
+  { code: 'pl', name: 'Polonais' },
   { code: 'ca', name: 'Catalan' },
-  { code: 'nl', name: 'Dutch' },
-  { code: 'ar', name: 'Arabic' },
-  { code: 'sv', name: 'Swedish' },
-  { code: 'it', name: 'Italian' },
-  { code: 'id', name: 'Indonesian' },
+  { code: 'nl', name: 'Néerlandais' },
+  { code: 'ar', name: 'Arabe' },
+  { code: 'sv', name: 'Suédois' },
+  { code: 'it', name: 'Italien' },
+  { code: 'id', name: 'Indonésien' },
   { code: 'hi', name: 'Hindi' },
-  { code: 'fi', name: 'Finnish' },
-  { code: 'vi', name: 'Vietnamese' },
-  { code: 'he', name: 'Hebrew' },
-  { code: 'uk', name: 'Ukrainian' },
-  { code: 'el', name: 'Greek' },
-  { code: 'ms', name: 'Malay' },
-  { code: 'cs', name: 'Czech' },
-  { code: 'ro', name: 'Romanian' },
-  { code: 'da', name: 'Danish' },
-  { code: 'hu', name: 'Hungarian' },
-  { code: 'ta', name: 'Tamil' },
-  { code: 'no', name: 'Norwegian' },
-  { code: 'th', name: 'Thai' },
-  { code: 'ur', name: 'Urdu' },
-  { code: 'hr', name: 'Croatian' },
-  { code: 'bg', name: 'Bulgarian' },
-  { code: 'lt', name: 'Lithuanian' },
+  { code: 'fi', name: 'Finnois' },
+  { code: 'vi', name: 'Vietnamien' },
+  { code: 'he', name: 'Hébreu' },
+  { code: 'uk', name: 'Ukrainien' },
+  { code: 'el', name: 'Grec' },
+  { code: 'ms', name: 'Malais' },
+  { code: 'cs', name: 'Tchèque' },
+  { code: 'ro', name: 'Roumain' },
+  { code: 'da', name: 'Danois' },
+  { code: 'hu', name: 'Hongrois' },
+  { code: 'ta', name: 'Tamoul' },
+  { code: 'no', name: 'Norvégien' },
+  { code: 'th', name: 'Thaï' },
+  { code: 'ur', name: 'Ourdou' },
+  { code: 'hr', name: 'Croate' },
+  { code: 'bg', name: 'Bulgare' },
+  { code: 'lt', name: 'Lituanien' },
   { code: 'la', name: 'Latin' },
   { code: 'mi', name: 'Maori' },
   { code: 'ml', name: 'Malayalam' },
-  { code: 'cy', name: 'Welsh' },
-  { code: 'sk', name: 'Slovak' },
-  { code: 'te', name: 'Telugu' },
-  { code: 'fa', name: 'Persian' },
-  { code: 'lv', name: 'Latvian' },
+  { code: 'cy', name: 'Gallois' },
+  { code: 'sk', name: 'Slovaque' },
+  { code: 'te', name: 'Télougou' },
+  { code: 'fa', name: 'Persan' },
+  { code: 'lv', name: 'Letton' },
   { code: 'bn', name: 'Bengali' },
-  { code: 'sr', name: 'Serbian' },
-  { code: 'az', name: 'Azerbaijani' },
-  { code: 'sl', name: 'Slovenian' },
+  { code: 'sr', name: 'Serbe' },
+  { code: 'az', name: 'Azerbaïdjanais' },
+  { code: 'sl', name: 'Slovène' },
   { code: 'kn', name: 'Kannada' },
-  { code: 'et', name: 'Estonian' },
-  { code: 'mk', name: 'Macedonian' },
+  { code: 'et', name: 'Estonien' },
+  { code: 'mk', name: 'Macédonien' },
   { code: 'br', name: 'Breton' },
   { code: 'eu', name: 'Basque' },
-  { code: 'is', name: 'Icelandic' },
-  { code: 'hy', name: 'Armenian' },
-  { code: 'ne', name: 'Nepali' },
-  { code: 'mn', name: 'Mongolian' },
-  { code: 'bs', name: 'Bosnian' },
+  { code: 'is', name: 'Islandais' },
+  { code: 'hy', name: 'Arménien' },
+  { code: 'ne', name: 'Népalais' },
+  { code: 'mn', name: 'Mongol' },
+  { code: 'bs', name: 'Bosnien' },
   { code: 'kk', name: 'Kazakh' },
-  { code: 'sq', name: 'Albanian' },
+  { code: 'sq', name: 'Albanais' },
   { code: 'sw', name: 'Swahili' },
-  { code: 'gl', name: 'Galician' },
+  { code: 'gl', name: 'Galicien' },
   { code: 'mr', name: 'Marathi' },
-  { code: 'pa', name: 'Punjabi' },
-  { code: 'si', name: 'Sinhala' },
+  { code: 'pa', name: 'Pendjabi' },
+  { code: 'si', name: 'Cingalais' },
   { code: 'km', name: 'Khmer' },
   { code: 'sn', name: 'Shona' },
   { code: 'yo', name: 'Yoruba' },
   { code: 'so', name: 'Somali' },
   { code: 'af', name: 'Afrikaans' },
   { code: 'oc', name: 'Occitan' },
-  { code: 'ka', name: 'Georgian' },
-  { code: 'be', name: 'Belarusian' },
-  { code: 'tg', name: 'Tajik' },
+  { code: 'ka', name: 'Géorgien' },
+  { code: 'be', name: 'Biélorusse' },
+  { code: 'tg', name: 'Tadjik' },
   { code: 'sd', name: 'Sindhi' },
   { code: 'gu', name: 'Gujarati' },
-  { code: 'am', name: 'Amharic' },
+  { code: 'am', name: 'Amharique' },
   { code: 'yi', name: 'Yiddish' },
   { code: 'lo', name: 'Lao' },
-  { code: 'uz', name: 'Uzbek' },
-  { code: 'fo', name: 'Faroese' },
-  { code: 'ht', name: 'Haitian Creole' },
-  { code: 'ps', name: 'Pashto' },
-  { code: 'tk', name: 'Turkmen' },
-  { code: 'nn', name: 'Norwegian Nynorsk' },
-  { code: 'mt', name: 'Maltese' },
+  { code: 'uz', name: 'Ouzbek' },
+  { code: 'fo', name: 'Féroïen' },
+  { code: 'ht', name: 'Créole haïtien' },
+  { code: 'ps', name: 'Pachto' },
+  { code: 'tk', name: 'Turkmène' },
+  { code: 'nn', name: 'Norvégien nynorsk' },
+  { code: 'mt', name: 'Maltais' },
   { code: 'sa', name: 'Sanskrit' },
-  { code: 'lb', name: 'Luxembourgish' },
-  { code: 'my', name: 'Myanmar' },
-  { code: 'bo', name: 'Tibetan' },
+  { code: 'lb', name: 'Luxembourgeois' },
+  { code: 'my', name: 'Birman' },
+  { code: 'bo', name: 'Tibétain' },
   { code: 'tl', name: 'Tagalog' },
-  { code: 'mg', name: 'Malagasy' },
-  { code: 'as', name: 'Assamese' },
+  { code: 'mg', name: 'Malgache' },
+  { code: 'as', name: 'Assamais' },
   { code: 'tt', name: 'Tatar' },
-  { code: 'haw', name: 'Hawaiian' },
+  { code: 'haw', name: 'Hawaïen' },
   { code: 'ln', name: 'Lingala' },
-  { code: 'ha', name: 'Hausa' },
-  { code: 'ba', name: 'Bashkir' },
-  { code: 'jw', name: 'Javanese' },
-  { code: 'su', name: 'Sundanese' },
+  { code: 'ha', name: 'Haoussa' },
+  { code: 'ba', name: 'Bachkir' },
+  { code: 'jw', name: 'Javanais' },
+  { code: 'su', name: 'Soundanais' },
 ];
 
 interface LanguageSelectionProps {
@@ -155,12 +155,12 @@ export function LanguageSelection({
 
       // Show success toast
       const languageName = selectedLang?.name || languageCode;
-      toast.success("Language preference saved", {
-        description: `Transcription language set to ${languageName}`
+      toast.success("Préférence de langue enregistrée", {
+        description: `Langue de transcription : ${languageName}`
       });
     } catch (error) {
       console.error('Failed to save language preference:', error);
-      toast.error("Failed to save language preference", {
+      toast.error("Impossible d’enregistrer la préférence de langue", {
         description: error instanceof Error ? error.message : String(error)
       });
     } finally {
@@ -171,14 +171,14 @@ export function LanguageSelection({
   // Find the selected language name for display
   const selectedLanguageName = LANGUAGES.find(
     lang => lang.code === selectedLanguage
-  )?.name || 'Auto Detect (Original Language)';
+  )?.name || 'Détection automatique (langue d’origine)';
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Globe className="h-4 w-4 text-gray-600" />
-          <h4 className="text-sm font-medium text-gray-900">Transcription Language</h4>
+          <h4 className="text-sm font-medium text-gray-900">Langue de transcription</h4>
         </div>
       </div>
 
@@ -200,31 +200,31 @@ export function LanguageSelection({
         {/* Parakeet language limitation warning */}
         {isParakeet && (
           <div className="p-2 bg-amber-50 border border-amber-200 rounded text-amber-800">
-            <p className="font-medium">ℹ️ Parakeet Language Support</p>
-            <p className="mt-1 text-xs">Parakeet currently only supports automatic language detection. Manual language selection is not available. Use Whisper if you need to specify a particular language.</p>
+            <p className="font-medium">ℹ️ Langues prises en charge par Parakeet</p>
+            <p className="mt-1 text-xs">Parakeet ne prend actuellement en charge que la détection automatique de la langue. La sélection manuelle n’est pas disponible. Utilisez Whisper si vous devez indiquer une langue précise.</p>
           </div>
         )}
 
         {/* Info text */}
         <div className="text-xs space-y-2 pt-2">
           <p className="text-gray-600">
-            <strong>Current:</strong> {selectedLanguageName}
+            <strong>Langue actuelle :</strong> {selectedLanguageName}
           </p>
           {selectedLanguage === 'auto' && (
             <div className="p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800">
-              <p className="font-medium">⚠️ Auto Detect may produce incorrect results</p>
-              <p className="mt-1">For best accuracy, select your specific language (e.g., English, Spanish, etc.)</p>
+              <p className="font-medium">⚠️ La détection automatique peut produire des résultats incorrects</p>
+              <p className="mt-1">Pour une meilleure précision, sélectionnez votre langue (par ex. français, anglais, etc.)</p>
             </div>
           )}
           {selectedLanguage === 'auto-translate' && (
             <div className="p-2 bg-blue-50 border border-blue-200 rounded text-blue-800">
-              <p className="font-medium">🌐 Translation Mode Active</p>
-              <p className="mt-1">All audio will be automatically translated to English. Best for multilingual meetings where you need English output.</p>
+              <p className="font-medium">🌐 Mode traduction activé</p>
+              <p className="mt-1">Tout l’audio sera automatiquement traduit en anglais. Idéal pour les réunions multilingues nécessitant une sortie en anglais.</p>
             </div>
           )}
           {selectedLanguage !== 'auto' && selectedLanguage !== 'auto-translate' && (
             <p className="text-gray-600">
-              Transcription will be optimized for <strong>{selectedLanguageName}</strong>
+              La transcription sera optimisée pour : <strong>{selectedLanguageName}</strong>
             </p>
           )}
         </div>

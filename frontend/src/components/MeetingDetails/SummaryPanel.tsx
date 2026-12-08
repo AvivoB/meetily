@@ -6,6 +6,8 @@ import { EmptyStateSummary } from '@/components/EmptyStateSummary';
 import { ModelConfig } from '@/components/ModelSettingsModal';
 import { SummaryGeneratorButtonGroup } from './SummaryGeneratorButtonGroup';
 import { SummaryUpdaterButtonGroup } from './SummaryUpdaterButtonGroup';
+import { GoogleDocsExportButton } from './GoogleDocsExportButton';
+import type { GoogleDocsExportContent } from '@/hooks/meeting-details/useGoogleDocsExport';
 import Analytics from '@/lib/analytics';
 import { useEffect, useRef, useState, RefObject } from 'react';
 import { toast } from 'sonner';
@@ -34,6 +36,8 @@ interface SummaryPanelProps {
   isSaving: boolean;
   onSaveAll: () => Promise<void>;
   onCopySummary: () => Promise<void>;
+  onExportToGoogleDocs: (content: GoogleDocsExportContent) => Promise<void>;
+  isExportingToGoogleDocs: boolean;
   aiSummary: MeetingSummary | null;
   summaryStatus: 'idle' | 'processing' | 'summarizing' | 'regenerating' | 'completed' | 'error';
   transcripts: Transcript[];
@@ -64,6 +68,8 @@ export function SummaryPanel({
   isSaving,
   onSaveAll,
   onCopySummary,
+  onExportToGoogleDocs,
+  isExportingToGoogleDocs,
   aiSummary,
   summaryStatus,
   transcripts,
@@ -107,8 +113,8 @@ export function SummaryPanel({
   const effectiveLangLabel = summaryLang ? labelForCode(summaryLang) : 'Auto';
   const isLocalFallbackLanguage = summaryLangStorage === 'local_fallback';
   const autoSubtitle = isLocalFallbackLanguage
-    ? 'Saved on this device for folderless meetings'
-    : 'Uses dominant transcript language';
+    ? 'Enregistrée sur cet appareil pour les réunions sans dossier'
+    : 'Utilise la langue dominante de la transcription';
 
   useEffect(() => {
     let cancelled = false;
@@ -124,8 +130,8 @@ export function SummaryPanel({
         }
       } catch (err) {
         console.error('Failed to load summary language:', err);
-        toast.warning('Could not load saved summary language', {
-          description: 'Using Auto until meeting metadata can be read.',
+        toast.warning('Impossible de charger la langue de résumé enregistrée', {
+          description: 'Mode Auto utilisé tant que les métadonnées de la réunion ne peuvent pas être lues.',
         });
         if (!cancelled && languageLoadVersionRef.current === loadVersion) setSummaryLang(null);
       }
@@ -157,8 +163,8 @@ export function SummaryPanel({
             setSummaryLang(saved.language);
             setSummaryLangStorage(saved.storage);
             if (saved.storage === 'local_fallback') {
-              toast.info('Summary language saved on this device', {
-                description: 'This meeting has no recording folder, so the preference cannot be written to meeting metadata.',
+              toast.info('Langue du résumé enregistrée sur cet appareil', {
+                description: 'Cette réunion n’a pas de dossier d’enregistrement : la préférence ne peut pas être écrite dans ses métadonnées.',
               });
             }
             if (request.language) {
@@ -175,7 +181,7 @@ export function SummaryPanel({
             activeMeetingIdRef.current === request.meetingId
           ) {
             console.error('Failed to persist summary language:', err);
-            toast.error('Failed to save summary language');
+            toast.error('Impossible d’enregistrer la langue du résumé');
             setSummaryLang(request.rollback.language);
             setSummaryLangStorage(request.rollback.storage);
             return;
@@ -219,8 +225,8 @@ export function SummaryPanel({
         <Button
           variant="outline"
           size="sm"
-          title={`Summary language: ${effectiveLangLabel}${isLocalFallbackLanguage ? ' (saved on this device)' : ''}`}
-          aria-label="Set summary language"
+          title={`Langue du résumé : ${effectiveLangLabel}${isLocalFallbackLanguage ? ' (enregistrée sur cet appareil)' : ''}`}
+          aria-label="Définir la langue du résumé"
         >
           <Languages size={18} />
           <span className="hidden @[40rem]:inline">{effectiveLangLabel}</span>
@@ -276,6 +282,17 @@ export function SummaryPanel({
               />
             </div>
           )}
+
+          {!isSummaryLoading && (hasSummary || transcripts.length > 0) && (
+            <div className="flex-shrink-0">
+              <GoogleDocsExportButton
+                hasSummary={hasSummary}
+                hasTranscripts={transcripts.length > 0}
+                isExporting={isExportingToGoogleDocs}
+                onExport={(content) => void onExportToGoogleDocs(content)}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -283,7 +300,7 @@ export function SummaryPanel({
         <div className="flex items-center justify-center flex-1">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
-            <p className="text-gray-600">Generating AI Summary...</p>
+            <p className="text-gray-600">Génération du résumé IA...</p>
           </div>
         </div>
       ) : !hasSummary ? (

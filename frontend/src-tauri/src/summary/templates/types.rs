@@ -21,6 +21,18 @@ pub struct TemplateSection {
     pub example_item_format: Option<String>,
 }
 
+/// Where the active definition of a template comes from
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TemplateSource {
+    /// Shipped with the app (embedded or bundled resources)
+    Builtin,
+    /// Shipped with the app, overridden by a copy in the user's templates directory
+    Modified,
+    /// Created by the user, only exists in the user's templates directory
+    Custom,
+}
+
 /// Represents a complete meeting template
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Template {

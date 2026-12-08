@@ -334,8 +334,8 @@ pub async fn show_recording_started_notification<R: Runtime>(
                 // Fallback: Use Tauri's notification API directly
                 let title = "Meetily";
                 let body = match meeting_name {
-                    Some(name) => format!("Recording started for meeting: {}", name),
-                    None => "Recording has started. Please inform others in the meeting that you are recording.".to_string(),
+                    Some(name) => format!("Enregistrement démarré pour la réunion : {}", name),
+                    None => "L’enregistrement a démarré. Pensez à prévenir les participants de la réunion que vous enregistrez.".to_string(),
                 };
 
                 log_info!("Using direct Tauri notification fallback: {} - {}", title, body);
@@ -383,7 +383,7 @@ pub async fn show_recording_stopped_notification<R: Runtime>(
 
         // Use direct Tauri notification as fallback for stop notification
         let title = "Meetily";
-        let body = "Recording has stopped";
+        let body = "L’enregistrement est arrêté";
 
         log_info!("Using direct Tauri notification fallback: {} - {}", title, body);
 

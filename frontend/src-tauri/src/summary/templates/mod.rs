@@ -36,6 +36,8 @@
 //! - Linux: `~/.config/Meetily/templates/`
 //!
 //! Custom templates must follow the JSON schema defined in `types::Template`.
+//! They can also be created, edited and deleted from Settings > Templates; editing a
+//! built-in template saves an override with the same ID in the custom directory.
 
 mod defaults;
 mod loader;
@@ -43,10 +45,11 @@ mod types;
 
 // Re-export public API
 pub use loader::{
-    get_template, list_template_ids, list_templates, set_bundled_templates_dir,
-    validate_and_parse_template,
+    delete_custom_template, generate_template_id, get_template, get_template_source,
+    list_template_ids, list_templates, save_custom_template, set_bundled_templates_dir,
+    validate_and_parse_template, validate_template_id,
 };
-pub use types::{Template, TemplateSection};
+pub use types::{Template, TemplateSection, TemplateSource};
 
 #[cfg(test)]
 mod tests {
