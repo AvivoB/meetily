@@ -126,3 +126,22 @@ jobs:
               .addLink("Download the installer", data.html_url)
             await core.summary.write()
             console.log(`Published ${data.html_url}`)
+
+  # Delete the draft release when the build fails or is cancelled
+  cleanup-draft:
+    needs: [create-release, build-windows]
+    if: ${{ (failure() || cancelled()) && needs.create-release.outputs.release-id != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete draft release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.repos.deleteRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: ${{ needs.create-release.outputs.release-id }}
+            })
+            console.log("Deleted draft release ${{ needs.create-release.outputs.release-id }}")
