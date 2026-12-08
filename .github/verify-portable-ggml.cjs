@@ -7,12 +7,25 @@ try {
     throw new Error('Usage: node verify-portable-ggml.cjs <target/profile directory>');
   }
   const buildDirectory = resolve(process.argv[2], 'build');
-  const caches = existsSync(buildDirectory)
-    ? readdirSync(buildDirectory, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith('whisper-rs-sys-'))
-      .map((entry) => join(buildDirectory, entry.name, 'out/build/CMakeCache.txt'))
-      .filter(existsSync)
-    : [];
+  const outDirectories = [];
+  if (existsSync(buildDirectory)) {
+    for (const entry of readdirSync(buildDirectory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith('whisper-rs-sys-')) {
+        // Classic Cargo layout: build/<package>-<hash>/out
+        outDirectories.push(join(buildDirectory, entry.name, 'out'));
+      } else if (entry.name === 'whisper-rs-sys') {
+        // Newer Cargo build-dir layout: build/<package>/<hash>/out
+        const packageDirectory = join(buildDirectory, entry.name);
+        for (const hash of readdirSync(packageDirectory, { withFileTypes: true })) {
+          if (hash.isDirectory()) outDirectories.push(join(packageDirectory, hash.name, 'out'));
+        }
+      }
+    }
+  }
+  const caches = outDirectories
+    .map((outDirectory) => join(outDirectory, 'build/CMakeCache.txt'))
+    .filter(existsSync);
   if (caches.length === 0) {
     throw new Error(`No Whisper CMake cache found in ${buildDirectory}`);
   }
