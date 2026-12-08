@@ -43,11 +43,16 @@ on:
         required: false
         type: boolean
         default: false
-      personal-build:
-        # Unsigned build for personal use: no updater artifacts, no upstream updates
+      app-version:
+        # Overrides the version in tauri.conf.json (used by the updater to detect new releases)
+        required: false
+        type: string
+        default: ""
+      updater-artifacts:
+        # Signed updater artifacts and latest.json; requires TAURI_SIGNING_PRIVATE_KEY
         required: false
         type: boolean
-        default: false
+        default: true
 
 jobs:
   build:
@@ -629,24 +634,33 @@ jobs:
           path: frontend/src-tauri/binaries/onnxruntime
           key: ${{ runner.os }}-onnxruntime-${{ inputs.target }}-${{ hashFiles('frontend/src-tauri/build/onnxruntime.rs') }}
 
-      - name: Configure personal build
-        if: inputs.personal-build
+      - name: Set app version
+        if: inputs.app-version != ''
+        shell: bash
+        env:
+          APP_VERSION: ${{ inputs.app-version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "frontend/src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+            config.version = process.env.APP_VERSION;
+            fs.writeFileSync(path, JSON.stringify(config, null, 4) + "\n");
+          '
+          grep -n '"version"' frontend/src-tauri/tauri.conf.json
+
+      - name: Disable updater artifacts
+        if: ${{ !inputs.updater-artifacts }}
         shell: bash
         run: |
           node -e '
             const fs = require("fs");
             const path = "frontend/src-tauri/tauri.conf.json";
             const config = JSON.parse(fs.readFileSync(path, "utf8"));
-            // Updater artifacts require TAURI_SIGNING_PRIVATE_KEY
             config.bundle.createUpdaterArtifacts = false;
-            // Point the updater at this repository, which never publishes latest.json,
-            // so the app never offers upstream releases that would replace this build
-            config.plugins.updater.endpoints = [
-              `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/latest.json`
-            ];
             fs.writeFileSync(path, JSON.stringify(config, null, 4) + "\n");
           '
-          grep -n -A4 '"updater"' frontend/src-tauri/tauri.conf.json
+          grep -n '"createUpdaterArtifacts"' frontend/src-tauri/tauri.conf.json
 
       - name: Build with Tauri
         id: tauri-build
@@ -673,7 +687,7 @@ jobs:
           tagName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
           releaseName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
           releaseId: ${{ inputs.release-id }}
-          includeUpdaterJson: ${{ !inputs.personal-build }}
+          includeUpdaterJson: ${{ inputs.updater-artifacts }}
           args: ${{ inputs.build-args }} ${{ steps.build-features.outputs.features }} ${{ steps.windows-portability.outputs.args }}
 
       - name: Upload artifacts (macOS)

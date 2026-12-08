@@ -1,7 +1,12 @@
 name: "Release (Windows, unsigned)"
 
-# Personal release: every push to main builds an unsigned Windows installer
-# and publishes it as a GitHub release. No signing secrets are required.
+# Personal release: every push to main builds a Windows installer (no code signing)
+# and publishes it as a GitHub release with a signed latest.json, so installed apps
+# update themselves from this repository.
+#
+# Auto-update requires the TAURI_SIGNING_PRIVATE_KEY secret, matching the updater pubkey in
+# frontend/src-tauri/tauri.conf.json (TAURI_SIGNING_PRIVATE_KEY_PASSWORD if the key has one).
+# Without it the release is still published, only without auto-update files.
 on:
   push:
     branches: [main]
@@ -25,35 +30,40 @@ jobs:
     outputs:
       release-id: ${{ steps.create-release.outputs.result }}
       version: ${{ steps.get-version.outputs.version }}
+      has-signing-key: ${{ steps.signing-key.outputs.available }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Fetch all tags
 
-      - name: Get version from tauri.conf.json and pick the next free tag
+      - name: Check updater signing key
+        id: signing-key
+        env:
+          HAS_SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          echo "available=$HAS_SIGNING_KEY" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_SIGNING_KEY" != "true" ]; then
+            echo "::warning::Secret TAURI_SIGNING_PRIVATE_KEY is missing: this release won't include auto-update files"
+          fi
+
+      - name: Pick the next version
         id: get-version
         shell: bash
         run: |
-          BASE_VERSION=$(grep -o '"version": "[^"]*"' frontend/src-tauri/tauri.conf.json | cut -d'"' -f4)
+          BASE_VERSION=$(grep -o '"version": "[^"]*"' frontend/src-tauri/tauri.conf.json | head -1 | cut -d'"' -f4)
+          IFS=. read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
           echo "Base version from tauri.conf.json: $BASE_VERSION"
 
           git fetch --tags
 
-          if git tag -l "v${BASE_VERSION}" | grep -q .; then
-            # Base version already released: use v<base>.1, v<base>.2, ...
-            LATEST_MINOR=0
-            for i in $(seq 1 1000); do
-              if git tag -l "v${BASE_VERSION}.${i}" | grep -q .; then
-                LATEST_MINOR=$i
-              else
-                break
-              fi
-            done
-            VERSION="${BASE_VERSION}.$((LATEST_MINOR + 1))"
-          else
-            VERSION="${BASE_VERSION}"
+          # The updater needs a strictly increasing semver: bump the patch number past
+          # the highest released v<major>.<minor>.<patch> tag
+          HIGHEST=$(git tag -l "v${MAJOR}.${MINOR}.*" | sed -nE "s/^v${MAJOR}\.${MINOR}\.([0-9]+)$/\1/p" | sort -n | tail -1)
+          if [ -n "$HIGHEST" ] && [ "$HIGHEST" -ge "$PATCH" ]; then
+            PATCH=$((HIGHEST + 1))
           fi
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
 
           echo "Final version: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -76,7 +86,7 @@ jobs:
             console.log(`Created draft release with ID: ${data.id}`)
             return data.id
 
-  # STEP 2: Build the unsigned Windows installers and upload them to the draft release
+  # STEP 2: Build the Windows installers and updater artifacts, upload them to the draft release
   build-windows:
     needs: create-release
     permissions:
@@ -85,8 +95,9 @@ jobs:
     with:
       platform: "windows-latest"
       target: "x86_64-pc-windows-msvc"
-      sign-binaries: false
-      personal-build: true
+      sign-binaries: false  # no code signing certificate; updater artifacts are still signed
+      app-version: ${{ needs.create-release.outputs.version }}
+      updater-artifacts: ${{ needs.create-release.outputs.has-signing-key == 'true' }}
       asset-prefix: "meetily"
       upload-artifacts: false  # tauri-action uploads directly to the release
       release-id: ${{ needs.create-release.outputs.release-id }}
