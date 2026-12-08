@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      personal-build:
+        # Unsigned build for personal use: no updater artifacts, no upstream updates
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -533,6 +538,30 @@ jobs:
 
           echo "features=$FEATURES" >> "$GITHUB_OUTPUT"
 
+      - name: Work around toolchain incompatibilities (Windows)
+        if: contains(inputs.platform, 'windows')
+        shell: pwsh
+        run: |
+          # ort-sys 2.0.0-rc.10 copies its DLLs three levels above OUT_DIR. With Cargo's newer
+          # build-dir layout (target/<profile>/build/<pkg>/<hash>/out) that is target/<profile>/build,
+          # and the copy panics when its examples/ and deps/ subdirectories don't exist.
+          foreach ($profile in 'debug', 'release') {
+            New-Item -ItemType Directory -Force -Path "target/$profile/build/examples", "target/$profile/build/deps" | Out-Null
+          }
+
+          # bindgen 0.69 (used by whisper-rs-sys) generates empty structs with recent libclang
+          # versions, so bindings are generated with the official LLVM 18 release instead.
+          $llvmDir = "C:\LLVM18"
+          $installer = Join-Path $env:RUNNER_TEMP "LLVM-18.1.8-win64.exe"
+          Invoke-WebRequest -Uri "https://github.com/llvm/llvm-project/releases/download/llvmorg-18.1.8/LLVM-18.1.8-win64.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$llvmDir" -Wait
+          if (-not (Test-Path "$llvmDir\bin\libclang.dll")) {
+            Write-Error "LLVM 18 installation failed"
+            exit 1
+          }
+          "LIBCLANG_PATH=$llvmDir\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "LIBCLANG_PATH set to $llvmDir\bin"
+
       - name: Build llama-helper sidecar (Windows)
         if: contains(inputs.platform, 'windows')
         shell: pwsh
@@ -600,6 +629,24 @@ jobs:
           path: frontend/src-tauri/binaries/onnxruntime
           key: ${{ runner.os }}-onnxruntime-${{ inputs.target }}-${{ hashFiles('frontend/src-tauri/build/onnxruntime.rs') }}
 
+      - name: Configure personal build
+        if: inputs.personal-build
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "frontend/src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+            // Updater artifacts require TAURI_SIGNING_PRIVATE_KEY
+            config.bundle.createUpdaterArtifacts = false;
+            // Point the updater at this repository, which never publishes latest.json,
+            // so the app never offers upstream releases that would replace this build
+            config.plugins.updater.endpoints = [
+              `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/latest.json`
+            ];
+            fs.writeFileSync(path, JSON.stringify(config, null, 4) + "\n");
+          '
+          grep -n -A4 '"updater"' frontend/src-tauri/tauri.conf.json
 
       - name: Build with Tauri
         id: tauri-build
@@ -626,6 +673,7 @@ jobs:
           tagName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
           releaseName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
           releaseId: ${{ inputs.release-id }}
+          includeUpdaterJson: ${{ !inputs.personal-build }}
           args: ${{ inputs.build-args }} ${{ steps.build-features.outputs.features }} ${{ steps.windows-portability.outputs.args }}
 
       - name: Upload artifacts (macOS)

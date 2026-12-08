@@ -1,0 +1,117 @@
+name: "Release (Windows, unsigned)"
+
+# Personal release: every push to main builds an unsigned Windows installer
+# and publishes it as a GitHub release. No signing secrets are required.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "backend/**"
+  workflow_dispatch:
+
+# Queue releases instead of running them in parallel
+concurrency:
+  group: release-windows
+  cancel-in-progress: false
+
+jobs:
+  # STEP 1: Create draft release
+  create-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      release-id: ${{ steps.create-release.outputs.result }}
+      version: ${{ steps.get-version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all tags
+
+      - name: Get version from tauri.conf.json and pick the next free tag
+        id: get-version
+        shell: bash
+        run: |
+          BASE_VERSION=$(grep -o '"version": "[^"]*"' frontend/src-tauri/tauri.conf.json | cut -d'"' -f4)
+          echo "Base version from tauri.conf.json: $BASE_VERSION"
+
+          git fetch --tags
+
+          if git tag -l "v${BASE_VERSION}" | grep -q .; then
+            # Base version already released: use v<base>.1, v<base>.2, ...
+            LATEST_MINOR=0
+            for i in $(seq 1 1000); do
+              if git tag -l "v${BASE_VERSION}.${i}" | grep -q .; then
+                LATEST_MINOR=$i
+              else
+                break
+              fi
+            done
+            VERSION="${BASE_VERSION}.$((LATEST_MINOR + 1))"
+          else
+            VERSION="${BASE_VERSION}"
+          fi
+
+          echo "Final version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create draft release
+        id: create-release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: `v${{ steps.get-version.outputs.version }}`,
+              target_commitish: context.sha,
+              name: `Meetily v${{ steps.get-version.outputs.version }}`,
+              draft: true,
+              prerelease: false,
+              generate_release_notes: true
+            })
+            console.log(`Created draft release with ID: ${data.id}`)
+            return data.id
+
+  # STEP 2: Build the unsigned Windows installers and upload them to the draft release
+  build-windows:
+    needs: create-release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "windows-latest"
+      target: "x86_64-pc-windows-msvc"
+      sign-binaries: false
+      personal-build: true
+      asset-prefix: "meetily"
+      upload-artifacts: false  # tauri-action uploads directly to the release
+      release-id: ${{ needs.create-release.outputs.release-id }}
+    secrets: inherit
+
+  # STEP 3: Publish the release once the installers are uploaded
+  publish-release:
+    needs: [create-release, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.repos.updateRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: ${{ needs.create-release.outputs.release-id }},
+              draft: false,
+              make_latest: "true"
+            })
+            core.summary
+              .addHeading(`Meetily v${{ needs.create-release.outputs.version }} published`)
+              .addLink("Download the installer", data.html_url)
+            await core.summary.write()
+            console.log(`Published ${data.html_url}`)
