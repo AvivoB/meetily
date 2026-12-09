@@ -98,6 +98,7 @@ jobs:
       sign-binaries: false  # no code signing certificate; updater artifacts are still signed
       app-version: ${{ needs.create-release.outputs.version }}
       updater-artifacts: ${{ needs.create-release.outputs.has-signing-key == 'true' }}
+      upload-updater-json: ${{ needs.create-release.outputs.has-signing-key == 'true' }}
       asset-prefix: "meetily"
       upload-artifacts: false  # tauri-action uploads directly to the release
       release-id: ${{ needs.create-release.outputs.release-id }}
