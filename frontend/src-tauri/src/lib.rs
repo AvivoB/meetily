@@ -50,6 +50,7 @@ pub mod onboarding;
 pub mod openai;
 pub mod anthropic;
 pub mod groq;
+pub mod meet_bridge;
 pub mod openrouter;
 pub mod parakeet_engine;
 pub mod state;
@@ -626,6 +627,9 @@ pub fn run() {
                 )),
             };
             log::info!("Application setup complete");
+
+            // Loopback endpoint for the Google Meet speaker extension
+            meet_bridge::start_bridge_server();
 
             // Initialize system tray
             if let Err(e) = tray::create_tray(_app.handle()) {

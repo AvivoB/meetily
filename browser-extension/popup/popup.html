@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>Meetily for Google Meet</h1>
+
+    <section>
+      <div class="row"><span>Meetily app</span><strong id="bridge">…</strong></div>
+      <div class="row"><span>Google Meet</span><strong id="call">…</strong></div>
+      <ul id="participants"></ul>
+    </section>
+
+    <section>
+      <label for="selfName">Your name in transcripts</label>
+      <input id="selfName" type="text" placeholder="Detected from Meet, or “Me”" maxlength="80" />
+
+      <details>
+        <summary>Advanced</summary>
+        <label for="selfThreshold">Microphone speech threshold (0–1)</label>
+        <input id="selfThreshold" type="number" min="0" max="1" step="0.005" />
+        <label for="remoteThreshold">Participants speech threshold (0–1)</label>
+        <input id="remoteThreshold" type="number" min="0" max="1" step="0.005" />
+        <label class="check"><input id="debug" type="checkbox" /> Show detection overlay in Meet</label>
+      </details>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

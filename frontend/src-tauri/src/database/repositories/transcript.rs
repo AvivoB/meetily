@@ -14,6 +14,7 @@ impl TranscriptsRepository {
         pool: &SqlitePool,
         meeting_title: &str,
         transcripts: &[TranscriptSegment],
+        speakers: &[Option<String>],
         folder_path: Option<String>,
     ) -> Result<String, SqlxError> {
         let meeting_id = format!("meeting-{}", Uuid::new_v4());
@@ -43,12 +44,12 @@ impl TranscriptsRepository {
 
         info!("Successfully created meeting with id: {}", meeting_id);
 
-        // 2. Save each transcript segment with audio timing fields
-        for segment in transcripts {
+        // 2. Save each transcript segment with audio timing fields and speaker label
+        for (index, segment) in transcripts.iter().enumerate() {
             let transcript_id = format!("transcript-{}", Uuid::new_v4());
             let result = sqlx::query(
-                "INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO transcripts (id, meeting_id, transcript, timestamp, audio_start_time, audio_end_time, duration, speaker)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
             )
             .bind(&transcript_id)
             .bind(&meeting_id)
@@ -57,6 +58,7 @@ impl TranscriptsRepository {
             .bind(segment.audio_start_time)
             .bind(segment.audio_end_time)
             .bind(segment.duration)
+            .bind(speakers.get(index).cloned().flatten())
             .execute(&mut *transaction)
             .await;
 

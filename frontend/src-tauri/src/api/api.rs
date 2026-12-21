@@ -138,6 +138,9 @@ pub struct MeetingTranscript {
     pub audio_end_time: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration: Option<f64>,
+    // Google Meet participant name, when the browser extension identified the speaker
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
 }
 
 /// Meeting metadata without transcripts (for pagination)
@@ -904,6 +907,7 @@ pub async fn api_get_meeting_transcripts<R: Runtime>(
                     audio_start_time: t.audio_start_time,
                     audio_end_time: t.audio_end_time,
                     duration: t.duration,
+                    speaker: t.speaker,
                 })
                 .collect::<Vec<_>>();
 
@@ -979,6 +983,13 @@ pub async fn api_save_transcript<R: Runtime>(
         })?;
 
 
+    // Label segments with Google Meet speakers reported by the browser extension, if any.
+    let segment_times: Vec<(Option<f64>, Option<f64>)> = transcripts_to_save
+        .iter()
+        .map(|segment| (segment.audio_start_time, segment.audio_end_time))
+        .collect();
+    let speakers = crate::meet_bridge::assign_speakers(&crate::meet_bridge::take_timeline(), &segment_times);
+
     let pool = state.db_manager.pool();
 
     // Now, call the repository with the correctly typed data.
@@ -986,6 +997,7 @@ pub async fn api_save_transcript<R: Runtime>(
         pool,
         &meeting_title,
         &transcripts_to_save,
+        &speakers,
         folder_path,
     )
     .await

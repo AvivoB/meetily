@@ -129,6 +129,21 @@ fn finalize_recording_start() {
     IS_RECORDING.store(true, Ordering::SeqCst);
     MIC_FALLBACK_FAILED_ATTEMPTS.store(0, Ordering::SeqCst); // fresh mic-recovery budget per session
     reset_speech_detected_flag(); // reset speech-detected emit latch for the new session
+    crate::meet_bridge::reset_timeline(); // drop Meet speaker spans from the previous session
+}
+
+/// Pause-excluded recording time in seconds (the clock used by transcript
+/// `audio_start_time`), or None when no recording is actively capturing.
+pub fn active_recording_time() -> Option<f64> {
+    if !IS_RECORDING.load(Ordering::SeqCst) {
+        return None;
+    }
+    let manager_guard = RECORDING_MANAGER.lock().unwrap();
+    let manager = manager_guard.as_ref()?;
+    if manager.is_paused() {
+        return None;
+    }
+    manager.get_active_recording_duration()
 }
 
 // Global recording manager and transcription task to keep them alive during recording
