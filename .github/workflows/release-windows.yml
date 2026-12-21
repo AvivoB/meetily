@@ -104,9 +104,45 @@ jobs:
       release-id: ${{ needs.create-release.outputs.release-id }}
     secrets: inherit
 
-  # STEP 3: Publish the release once the installers are uploaded
+  # STEP 2b: Package the Google Meet Chrome extension and attach it to the draft release
+  package-extension:
+    needs: create-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Zip the extension
+        env:
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          # Keep the extension version in step with the app release it talks to
+          jq --arg version "$VERSION" '.version = $version' browser-extension/manifest.json > manifest.tmp
+          mv manifest.tmp browser-extension/manifest.json
+          cd browser-extension
+          zip -r "../meetily-meet-extension_${VERSION}.zip" . -x "*.DS_Store"
+
+      - name: Upload to the draft release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            const name = `meetily-meet-extension_${{ needs.create-release.outputs.version }}.zip`
+            await github.rest.repos.uploadReleaseAsset({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: ${{ needs.create-release.outputs.release-id }},
+              name,
+              data: fs.readFileSync(name),
+              headers: { 'content-type': 'application/zip' }
+            })
+            console.log(`Uploaded ${name}`)
+
+  # STEP 3: Publish the release once the installers and extension are uploaded
   publish-release:
-    needs: [create-release, build-windows]
+    needs: [create-release, build-windows, package-extension]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -130,7 +166,7 @@ jobs:
 
   # Delete the draft release when the build fails or is cancelled
   cleanup-draft:
-    needs: [create-release, build-windows]
+    needs: [create-release, build-windows, package-extension]
     if: ${{ (failure() || cancelled()) && needs.create-release.outputs.release-id != '' }}
     runs-on: ubuntu-latest
     permissions:

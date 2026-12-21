@@ -22,10 +22,14 @@ only speaking spans (name + start/end time) are sent to the Meetily desktop app.
 Spans only count while Meetily is recording (pauses are ignored). Start the
 Meetily recording before or during the call; labels appear on the saved meeting.
 
-## Install (development)
+## Install
+
+Each Windows release of this fork ships the extension as
+`meetily-meet-extension_<version>.zip`. Unzip it, then:
 
 1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select this `browser-extension/` folder.
+2. Click **Load unpacked** and select the unzipped folder (or this
+   `browser-extension/` folder when developing).
 3. Join a Meet call, start recording in Meetily, and open the extension popup:
    it shows whether Meetily is reachable and who is currently detected as speaking.
 
